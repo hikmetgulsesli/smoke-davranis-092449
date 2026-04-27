@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="tr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Sayıl Sayaç - Yeni Kayıt Ekle</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "surface-variant": "#2d3449",
+                        "on-primary-fixed-variant": "#004395",
+                        "secondary-fixed-dim": "#d0bcff",
+                        "primary-fixed-dim": "#adc6ff",
+                        "surface-container-high": "#222a3d",
+                        "surface-bright": "#31394d",
+                        "on-primary-container": "#00285d",
+                        "on-secondary-container": "#c4abff",
+                        "secondary-fixed": "#e9ddff",
+                        "surface-container-highest": "#2d3449",
+                        "on-tertiary": "#502400",
+                        "on-background": "#dae2fd",
+                        "on-secondary-fixed-variant": "#5516be",
+                        "on-error": "#690005",
+                        "primary": "#adc6ff",
+                        "on-tertiary-container": "#461f00",
+                        "inverse-surface": "#dae2fd",
+                        "on-tertiary-fixed": "#311400",
+                        "on-surface-variant": "#c2c6d6",
+                        "primary-fixed": "#d8e2ff",
+                        "tertiary-container": "#df7412",
+                        "on-surface": "#dae2fd",
+                        "outline-variant": "#424754",
+                        "surface-tint": "#adc6ff",
+                        "on-secondary": "#3c0091",
+                        "surface": "#0b1326",
+                        "on-error-container": "#ffdad6",
+                        "secondary-container": "#571bc1",
+                        "tertiary-fixed-dim": "#ffb786",
+                        "surface-container-lowest": "#060e20",
+                        "on-secondary-fixed": "#23005c",
+                        "inverse-primary": "#005ac2",
+                        "surface-container-low": "#131b2e",
+                        "surface-container": "#171f33",
+                        "on-primary": "#002e6a",
+                        "error-container": "#93000a",
+                        "surface-dim": "#0b1326",
+                        "inverse-on-surface": "#283044",
+                        "tertiary": "#ffb786",
+                        "on-tertiary-fixed-variant": "#723600",
+                        "on-primary-fixed": "#001a42",
+                        "background": "#0b1326",
+                        "outline": "#8c909f",
+                        "error": "#ffb4ab",
+                        "tertiary-fixed": "#ffdcc6",
+                        "secondary": "#d0bcff",
+                        "primary-container": "#4d8eff"
+                    },
+                    borderRadius: {
+                        DEFAULT: "0.25rem",
+                        lg: "0.5rem",
+                        xl: "0.75rem",
+                        full: "9999px"
+                    },
+                    fontFamily: {
+                        headline: ["Space Grotesk", "sans-serif"],
+                        display: ["Space Grotesk", "sans-serif"],
+                        body: ["Inter", "sans-serif"],
+                        label: ["Inter", "sans-serif"]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; }
+        h1, h2, h3, h4, h5, h6, .display-text { font-family: 'Space Grotesk', sans-serif; }
+        .glass-panel {
+            background: rgba(19, 27, 46, 0.7);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen relative font-body antialiased overflow-hidden selection:bg-primary-container selection:text-on-primary-container">
+<!-- Mock Background Dashboard -->
+<div class="absolute inset-0 z-0 opacity-40 blur-sm pointer-events-none">
+<!-- TopAppBar Placeholder -->
+<header class="bg-[#0b1326]/80 backdrop-blur-md text-[#adc6ff] font-['Space_Grotesk'] font-bold tracking-tighter docked full-width top-0 z-50 bg-[#1a2333] shadow-none flex justify-between items-center px-6 py-4 w-full">
+<div class="text-xl font-bold tracking-widest text-[#adc6ff] uppercase">SAYIL SAYAÇ</div>
+<div class="flex gap-4">
+<span class="material-symbols-outlined text-slate-400">add_circle</span>
+<span class="material-symbols-outlined text-slate-400">history</span>
+<span class="material-symbols-outlined text-slate-400">settings</span>
+</div>
+</header>
+<!-- Main Content Placeholder -->
+<main class="p-6 md:p-12 max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+<div class="bg-surface-container-low rounded-xl p-6 h-48 border border-outline-variant/15"></div>
+<div class="bg-surface-container-low rounded-xl p-6 h-48 border border-outline-variant/15"></div>
+<div class="bg-surface-container-low rounded-xl p-6 h-48 border border-outline-variant/15"></div>
+</main>
+</div>
+<!-- Modal Overlay -->
+<div class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 backdrop-blur-md bg-surface-dim/80">
+<!-- Modal Container -->
+<div class="w-full max-w-md glass-panel rounded-2xl shadow-[0_24px_48px_rgba(0,0,0,0.5)] border border-outline-variant/15 overflow-hidden flex flex-col relative transform transition-all scale-100 opacity-100">
+<!-- Header -->
+<div class="px-6 py-5 border-b border-outline-variant/15 flex justify-between items-center bg-surface-container/50">
+<h2 class="text-xl sm:text-2xl font-headline font-bold text-on-surface tracking-tight">Yeni Kayıt Ekle</h2>
+<button class="text-on-surface-variant hover:text-on-surface transition-colors p-1 rounded-full hover:bg-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary/50">
+<span class="material-symbols-outlined" data-icon="close">close</span>
+</button>
+</div>
+<!-- Body / Form -->
+<form class="p-6 flex flex-col gap-6">
+<!-- Başlangıç Değeri (Number Input) -->
+<div class="flex flex-col gap-2">
+<label class="font-label text-xs uppercase tracking-[0.05em] text-on-surface-variant font-medium" for="initial-value">Başlangıç Değeri</label>
+<div class="relative">
+<input class="w-full bg-surface-container-highest text-on-surface font-display text-2xl px-4 py-3 rounded-lg border-0 border-b-2 border-transparent focus:border-primary focus:ring-0 transition-colors shadow-inner" id="initial-value" placeholder="0" type="number" value="0"/>
+<div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-on-surface-variant/50">
+<span class="material-symbols-outlined text-lg" data-icon="123">123</span>
+</div>
+</div>
+</div>
+<!-- Birim Adı (Text Input) -->
+<div class="flex flex-col gap-2">
+<label class="font-label text-xs uppercase tracking-[0.05em] text-on-surface-variant font-medium" for="unit-name">Birim Adı</label>
+<input class="w-full bg-surface-container-highest text-on-surface font-body text-base px-4 py-3 rounded-lg border-0 border-b-2 border-transparent focus:border-primary focus:ring-0 transition-colors shadow-inner" id="unit-name" placeholder="Örn: Su Bardağı, Şınav, Kitap" type="text"/>
+</div>
+<!-- Not (Textarea) -->
+<div class="flex flex-col gap-2">
+<label class="font-label text-xs uppercase tracking-[0.05em] text-on-surface-variant font-medium" for="note">Not</label>
+<textarea class="w-full bg-surface-container-highest text-on-surface font-body text-sm px-4 py-3 rounded-lg border-0 border-b-2 border-transparent focus:border-primary focus:ring-0 transition-colors shadow-inner resize-none" id="note" placeholder="Bu sayaç ile ilgili ek bilgiler..." rows="3"></textarea>
+</div>
+</form>
+<!-- Footer / Actions -->
+<div class="px-6 py-5 border-t border-outline-variant/15 flex justify-end gap-3 bg-surface-container-lowest/50">
+<button class="px-5 py-2.5 rounded-xl font-body font-medium text-on-surface bg-transparent border border-outline-variant/20 hover:bg-surface-variant hover:border-outline-variant/40 transition-all focus:outline-none focus:ring-2 focus:ring-primary/50" type="button">
+                    İptal
+                </button>
+<button class="px-6 py-2.5 rounded-xl font-body font-medium text-surface-dim bg-gradient-to-br from-primary to-secondary hover:shadow-[0_0_20px_rgba(173,198,255,0.3)] transition-all focus:outline-none focus:ring-2 focus:ring-primary/50 flex items-center gap-2" type="submit">
+<span class="material-symbols-outlined text-sm" data-icon="add" data-weight="fill" style="font-variation-settings: 'FILL' 1;">add</span>
+                    Oluştur
+                </button>
+</div>
+</div>
+</div>
+</body></html>

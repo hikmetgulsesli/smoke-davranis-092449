@@ -1,0 +1,209 @@
+# Ürün Gereksinimleri Dokümanı — Sayıl Sayaç (smoke-davranis-092449)
+
+## 1. Genel Bakış
+Sayıl Sayaç, React 18 + Vite + TypeScript tabanlı, koyu temalı (Stitch estetiğine sadık), responsive bir web sayaç uygulamasıdır. Kullanıcı; ana ekranda sayacı artırır, azaltır ve sıfırlar. Sayfada sayaç kayıtları (geçmiş), ayarlar ve yeni kayıt/ekleme akışına ikon tabanlı üst bar üzerinden ulaşır. Uygulama Türkçe arayüz sunar; her yazılı kayıt Türkçe standartlarına uygun biçimlendirilir. Hedef kitle: günlük pratik sayaç gereksinimi olan her kullanıcı; minimal arayüz sevenler, web tabanlı araçlarla çalışanlar.
+
+## 2. Hedefler
+- 2.1 Hızlı etkileşim: Artır, azalt, sıfırla işlemleri tıklama anında 60 FPS animasyon ile yanıt verir.
+- 2.2 Süreklilik: Sayacın son değeri tarayıcı kapatılıp açılsa bile korunur (localStorage).
+- 2.3 Kayıt izlenebilirliği: Her değişim kaydı geçmiş/ekranında kronolojik sırayla görüntülenir; zaman damgası ile.
+- 2.4 Ayarlanabilirlik: Kullanıcı kayıt limiti, otomatik sıfırlama davranışı ve birim adını değiştirebilir.
+- 2.5 Erişilebilirlik: Tüm ikon-only kontroller `aria-label` ve `title` ile tanımlı; klavye ile tam navigasyon desteklenir.
+- 2.6 Duyarlılık: 320 px'den 1920 px+ ekranlara kadar düzgün görünür.
+
+## 3. Tech Stack Detayı
+- Framework: React 18 (fonksiyonel bileşenler, Hooks)
+- Build: Vite 4 (esbuild ile hızlı derleme, tree shaking)
+- Styling: Tailwind CSS 3.4 (JIT, utility-first, koyu tema için `dark` sınıf modu)
+- State Management: `useReducer` + Context Provider (küçük ölçekte yeterli, Zustand/Redux overkill)
+- Storage: Browser `localStorage` (persistans), yapısal kayıtlar için JSON serileştirme
+- Routing: React Router 6 (3 ana rota + modal rotasız yönetim)
+- Icon Library: Lucide React (tüm ikonlar buradan; emoji asla kullanılmaz)
+- Tipografi: Inter (body) + Space Grotesk (heading), Google Fonts üzerinden yüklenir
+- Animasyon: Framer Motion (sayaç değişim animasyonu, panel geçişleri)
+
+## 4. Fonksiyonel Gereksinimler
+
+### 4.1 Sayaç İşlemleri
+- Artır (`+`): Mevcut değeri 1 artırır; anlık değer ekranda animasyonlu yenilenir.
+- Azalt (`−`): Mevcut değeri 1 azaltır; 0 altına düşebilir.
+- Sıfırla: Değeri 0 yapar; onay gerektirmez (geri alma imkanı olmadığından).
+- Her işlem sonrası yeni değer `localStorage` üzerinde `counter_value` anahtarına yazılır.
+
+### 4.2 Üst Bar İkon Kontrolleri
+- Ekle/Yeni (PlusCircle ikonu): Yeni kayıt ekleme akışı başlatır; kullanıcı özel ad/birim ile kayıt oluşturur.
+- Geçmiş/Kayıtlar (History ikonu): Geçmiş ekranına geçiş yapar; önceki sayaç değişim kayıtları listelenir.
+- Ayarlar (Settings ikonu): Ayarlar panelini açar; konfigürasyon seçenekleri sunar.
+- Her ikon: `aria-label` ve `title` ile erişilebilir; `onClick` boş olmaz; tıklanabilir alan >= 44×44 px.
+
+### 4.3 Geçmiş/Kayıtlar Ekranı
+- Tüm değişim kayıtları (`id`, `action`, `value`, `timestamp`, `note?`) tablo/kart halinde listelenir.
+- Eylem türleri: `increment`, `decrement`, `reset`, `manual_entry`.
+- Zaman damgası: `DD.MM.YYYY HH:MM` formatında, Türkiye saat dilimi (UTC+3).
+- Filtre: Tümü / Artırma / Azaltma / Sıfırlama / Elle Giriş.
+- Boş durum: "Henüz kayıt bulunmuyor. İlk sayaç işleminizi yapın."
+- Silme: Tek kayıt silme (çöp kutusu ikonu) ve "Tümünü Temizle" (ayarlar panelinden ulaşılabilir).
+
+### 4.4 Ayarlar Paneli
+- Kayıt limiti: Maksimum kayıt sayısı (varsayılan: 100; min: 10; max: 1000).
+- Otomatik sıfırlama: Her gün 00:00'da sıfırla (varsayılan: kapalı).
+- Birim adı: "Adet", "Kişi", "Ürün", "Tane" veya özel metin (varsayılan: "Adet").
+- Tema: Koyu (varsayılan) veya açık.
+- Tüm değişiklikler anında `localStorage` üzerine yazılır; geri alınmaz.
+
+### 4.5 Yeni Kayıt Ekleme Akışı
+- Başlangıç: Ekle ikonuna tıklandığında modal/panel açılır.
+- Form: Başlangıç değeri (number, varsayılan: 0), birim adı (text, varsayılan: ayarlardan), not (opsiyonel text).
+- Doğrulama: Başlangıç değeri -99999 ile 99999 arasında.
+- Başarı durumu: Modal kapanır; yeni kayıt ana sayacı geçersiz kılar ve yeni sayaç aktif olur.
+- Hata mesajları: "Lütfen geçerli bir başlangıç değeri girin (-99999 ile 99999 arası)."
+
+## 5. Veri Modeli
+
+### 5.1 localStorage Şeması
+```
+localStorage Key: counter_state
+Value (JSON):
+{
+  "currentValue": number,
+  "unitName": string,
+  "autoReset": boolean,
+  "maxRecords": number,
+  "theme": "dark" | "light",
+  "records": [
+    {
+      "id": string (uuid v4),
+      "action": "increment" | "decrement" | "reset" | "manual_entry",
+      "value": number,
+      "previousValue": number,
+      "timestamp": string (ISO 8601),
+      "note": string | null
+    }
+  ]
+}
+```
+
+### 5.2 TypeScript Tipleri (özeti)
+- `CounterState`: Tüm uygulama state'inin tipi.
+- `CounterAction`: `INCREMENT`, `DECREMENT`, `RESET`, `SET_VALUE`, `ADD_RECORD`, `DELETE_RECORD`, `CLEAR_RECORDS`, `UPDATE_SETTINGS`.
+- `CounterRecord`: Tek kaydın tipi.
+- `Settings`: Ayarlar nesnesi tipi.
+
+## 6. UI/UX Gereksinimleri
+
+### 6.1 Design System Seçimi
+- Aesthetic: minimal (Stitch tarzı, az çoklu, düz şekiller)
+- Renk Paleti:
+  - Primary: `#3B82F6` (mavi, aksiyon butonları)
+  - Secondary: `#8B5CF6` (mor, vurgular)
+  - Background: `#0F172A` (slate 900, koyu ana arka plan)
+  - Surface: `#1E293B` (slate 800, kart/panel arka planı)
+  - Text Primary: `#F8FAFC` (slate 50, başlıklar)
+  - Text Secondary: `#94A3B8` (slate 400, açıklamalar)
+  - Border: `#334155` (slate 700, ayırıcı çizgiler)
+  - Success: `#22C55E` (yeşil, pozitif değişim)
+  - Error: `#EF4444` (kırmızı, hata/negatif)
+  - Warning: `#F59E0B` (turuncu, uyarı)
+- Tipografi:
+  - Heading: Space Grotesk (font-weight 700)
+  - Body: Inter (font-weight 400, 500)
+- Icon Library: Lucide React (`lucide-react` paketi)
+- Border Radius: 8px (butonlar, inputlar), 12px (kartlar/paneller), 50% (ikon butonlar)
+- Shadow: `0 4px 6px -1px rgba(0, 0, 0, 0.3)` (surface elevation)
+
+### 6.2 Spacing & Components
+- Spacing Scale: 4, 8, 12, 16, 24, 32, 48, 64 px (Tailwind spacing)
+- Butonlar: Yükseklik 48 px (touch hedef >= 44 px), padding 12 px 24 px, font 16 px 500
+- Kartlar: Padding 24 px, arka plan `#1E293B`, border radius 12 px
+- Inputlar: Yükseklik 48 px, padding 12 px 16 px, border 1 px `#334155`, focus ring 2 px `#3B82F6`
+- Sayaç değeri: Font 96 px 700, renk `#F8FAFC`, sayı değişiminde scale(1.1) → scale(1.0) animasyonu
+
+## 7. Non-Functional Requirements
+
+### 7.1 Performans
+- İlk yükleme < 2 saniye (Lighthouse Performance >= 90)
+- Sayaç buton tıklama yanıtı < 16 ms (60 FPS)
+- Sayfa/panel geçişi < 100 ms
+- Bundle size hedefi: < 150 KB gzipped (React + Framer Motion + Tailwind CSS tree shaking sonrası)
+
+### 7.2 Erişilebilirlik (WCAG 2.1 AA)
+- Tüm interaktif elementler klavye ile erişilebilir (Tab sıralaması mantıklı)
+- Screen reader uyumlu: `aria-label`, `aria-expanded`, `aria-live` (sayaç değişim anonsu)
+- Renk kontrastı: Metin >= 4.5:1 (Background `#0F172A` ↔ Text `#F8FAFC` = 15.8:1)
+- Focus state: 2 px `#3B82F6` outline, offset 2 px; tüm butonlar, inputlar ve ikonlar üzerinde
+- Touch hedefleri: Tüm tıklanabilir alanlar >= 44×44 px (ikon butonlar 48×48 px)
+
+### 7.3 Tarayıcı Desteği
+- Chrome 90+, Firefox 88+, Safari 14+, Edge 90+
+- iOS Safari 14+, Android Chrome 90+
+- Responsive aralık: Mobile 320 px+ → Tablet 768 px+ → Desktop 1024 px+ → Geniş 1920 px+
+
+## 8. Proje Yapısı
+```
+src/
+├── components/
+│   ├── CounterDisplay.tsx      # Sayaç değer gösterimi + animasyon
+│   ├── CounterControls.tsx     # Artır / Azalt / Sıfırla butonları
+│   ├── TopBar.tsx              # Üst bar + 3 ikon kontrol
+│   ├── HistoryPanel.tsx        # Geçmiş kayıtlar paneli
+│   ├── SettingsPanel.tsx       # Ayarlar paneli
+│   ├── AddRecordModal.tsx      # Yeni kayıt ekleme modalı
+│   ├── RecordCard.tsx          # Tek kayıt kartı
+│   └── EmptyState.tsx          # Boş durum bileşeni
+├── screens/
+│   ├── AnaEkran.tsx            # Ana sayaç ekranı (dashboard)
+│   ├── GecmisEkrani.tsx        # Geçmiş/ kayıtlar ekranı
+│   └── AyarlarEkrani.tsx       # Ayarlar ekranı (opsiyonel tam sayfa)
+├── hooks/
+│   ├── useCounter.ts           # Sayaç state + localStorage sync hook
+│   ├── useLocalStorage.ts     # localStorage CRUD hook
+│   └── useTheme.ts             # Tema yönetimi hook
+├── context/
+│   └── CounterContext.tsx      # Global state provider (useReducer)
+├── types/
+│   └── counter.ts              # TypeScript tipleri
+├── utils/
+│   ├── formatters.ts           # Zaman/format yardımcıları
+│   └── validators.ts           # Form doğrulama yardımcıları
+├── App.tsx                      # Router + layout
+├── main.tsx                     # Vite giriş noktası
+└── index.css                    # Tailwind directives + custom CSS
+```
+
+## 9. Window State (testing/dogfood için)
+```javascript
+window.app = {
+  state: 'idle',
+  counterValue: 0,
+  recordsCount: 0,
+  settings: {
+    unitName: 'Adet',
+    autoReset: false,
+    maxRecords: 100,
+    theme: 'dark'
+  },
+  lastAction: null,
+  storageKey: 'counter_state'
+}
+```
+
+## 10. Ekranlar
+
+| # | Ekran Adı | Tür | Açıklama |
+|---|-----------|-----|----------|
+| 1 | Ana Ekran | dashboard | Sayaç değeri büyük gösterim, Artır/Azalt/Sıfırla kontrolleri, üst bar ikonları |
+| 2 | Geçmiş Ekranı | list | Tüm sayaç değişim kayıtlarının kronolojik listesi; filtreleme; tek kayıt silme |
+| 3 | Ayarlar Ekranı | settings | Birim adı, kayıt limiti, otomatik sıfırlama, tema değiştirme kontrolleri |
+| 4 | Yeni Kayıt Ekleme Modalı | modal | Başlangıç değeri, birim adı, not girilerek yeni sayaç kaydı oluşturma |
+| 5 | Boş Durum Ekranı | empty-state | Kayıt olmadığında gösterilen rehberleyici mesaj ve ikon |
+
+Generate a SEPARATE screen design for EVERY page, view, modal, dialog, tab panel, and settings screen described in this PRD. Do NOT skip ANY screen — even if it seems minor.
+
+MANDATORY SCREENS:
+- If the PRD mentions "settings" or "ayarlar" → generate a Settings screen
+- If the PRD mentions tabs or bottom navigation → generate EACH tab view as a separate screen
+- If the PRD mentions modals (statistics, help, share, confirmation) → generate each as a separate screen
+- If the PRD mentions error states, empty states, loading states → generate those too
+- Generate at least as many screens as there are distinct views/pages/modals in the PRD
+
+All visible text must be in Turkish. Use a dark, modern theme.
